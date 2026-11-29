@@ -42,10 +42,11 @@ plugins:
 
 ## Configuration Options
 
-| Option          | Type                                    | Default                        | Description                                                      |
-| --------------- | --------------------------------------- | ------------------------------ | ---------------------------------------------------------------- |
-| `enablePreview` | `boolean`                               | `true`                         | Show a preview of the selected result's content beside the list. |
-| `fieldPriority` | `Array<"title" \| "content" \| "tags">` | `["title", "content", "tags"]` | Order in which matches from each field are ranked.               |
+| Option                | Type                                    | Default                        | Description                                                            |
+| --------------------- | --------------------------------------- | ------------------------------ | ---------------------------------------------------------------------- |
+| `enablePreview`       | `boolean`                               | `true`                         | Show a preview of the selected result's content beside the list.       |
+| `fieldPriority`       | `Array<"title" \| "content" \| "tags">` | `["title", "content", "tags"]` | Order in which matches from each field are ranked.                     |
+| `showInResultsFilter` | `(entry) => boolean`                    | —                              | Exclude entries from search results when the function returns `false`. |
 
 The placeholder and button text come from the site's `locale`.
 
