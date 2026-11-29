@@ -53,6 +53,12 @@ describe("Search component", () => {
   });
 
   it("attaches the search script as is", () => {
-    expect(Search().afterDOMLoaded).toBe(script);
+    expect(Search().afterDOMLoaded).toBe(`const contentFilter = undefined;\n${script}`);
+  });
+
+  it("embeds the optional content filter in the search script", () => {
+    const showInResultsFilter = () => false;
+    const afterDOMLoaded = Search({ showInResultsFilter }).afterDOMLoaded as string;
+    expect(afterDOMLoaded).toContain("const contentFilter = (() => false);\n");
   });
 });
