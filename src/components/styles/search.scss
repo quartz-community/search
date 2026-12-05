@@ -82,7 +82,7 @@
   }
 }
 
-@media all and not (min-width: 1200px) {
+@media all and (max-width: 1200px) {
   .search > .search-container > .search-space {
     width: 90%;
   }
