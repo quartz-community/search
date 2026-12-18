@@ -5,6 +5,7 @@ import type {
 } from "@quartz-community/types";
 import { classNames } from "../util/lang";
 import { i18n } from "../i18n";
+import type { SearchFilter } from "../util/filter";
 import style from "./styles/search.scss";
 // @ts-expect-error - inline script imported as string by esbuild loader
 import script from "./scripts/search.inline.ts";
@@ -14,7 +15,11 @@ export type SearchField = "title" | "content" | "tags";
 export interface SearchOptions {
   enablePreview: boolean;
   fieldPriority: SearchField[];
+  /** Return false to exclude an entry from search results. */
+  showInResultsFilter?: SearchFilter;
 }
+
+export type { SearchEntry, SearchFilter } from "../util/filter";
 
 const defaultOptions: SearchOptions = {
   enablePreview: true,
@@ -22,6 +27,10 @@ const defaultOptions: SearchOptions = {
 };
 
 export default ((userOpts?: Partial<SearchOptions>) => {
+  const filterDeclaration = userOpts?.showInResultsFilter
+    ? `const contentFilter = (${userOpts.showInResultsFilter.toString()});`
+    : "const contentFilter = undefined;";
+  const afterDOMLoaded = `${filterDeclaration}\n${script}`;
   const Search: QuartzComponent = ({ displayClass, cfg }: QuartzComponentProps) => {
     const opts = { ...defaultOptions, ...userOpts };
     const locale = cfg.locale ?? "en-US";
@@ -67,7 +76,7 @@ export default ((userOpts?: Partial<SearchOptions>) => {
     );
   };
 
-  Search.afterDOMLoaded = script;
+  Search.afterDOMLoaded = afterDOMLoaded;
   Search.css = style;
 
   return Search;

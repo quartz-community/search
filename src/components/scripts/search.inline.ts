@@ -7,6 +7,7 @@ import {
   escapeHTML,
 } from "@quartz-community/utils";
 import { plainText } from "../../util/plainText";
+import { filterEntries, type SearchEntry } from "../../util/filter";
 import { encoder, foldForSearch } from "../../util/encoder";
 import { parseSearchQuery } from "../../util/query";
 import { rankResultIds } from "../../util/results";
@@ -26,6 +27,9 @@ interface Item {
   tags: string[];
   [key: string]: any;
 }
+
+// The component prepends this declaration with either the configured filter or undefined.
+declare const contentFilter: import("../../util/filter").SearchFilter | undefined;
 
 type SearchType = "basic" | "tags";
 let searchType: SearchType = "basic";
@@ -704,8 +708,10 @@ async function fillDocument() {
   let id = 0;
   const promises: Array<Promise<unknown>> = [];
   const tagSet = new Set<string>();
-  for (const slug of Object.keys(contentData)) {
-    const fileData = contentData[slug];
+  const entries = filterEntries(contentData as Record<string, SearchEntry>, contentFilter);
+  contentData = entries as Record<string, Item>;
+  for (const slug of Object.keys(entries)) {
+    const fileData = entries[slug];
     if (!fileData) continue;
     idDataMap[id] = slug;
     for (const tag of fileData.tags || []) tagSet.add(tag);
@@ -752,7 +758,10 @@ async function initIndex() {
 
 async function addContentIndexEntries(patch: Record<string, Item>): Promise<number> {
   if (!indexInitialized || !contentData) return 0;
-  patch = withPlainText(patch);
+  patch = filterEntries(
+    withPlainText(patch) as Record<string, SearchEntry>,
+    contentFilter,
+  ) as Record<string, Item>;
   const tagSet = new Set<string>(allTags);
   let added = 0;
   for (const slug of Object.keys(patch)) {
